@@ -3,9 +3,12 @@
 Weather-aware truck routing. Enter where you are going, when you leave and how heavy your load is. ClearHaul finds three routes, checks the weather the truck will actually meet at each checkpoint (at the truck's own arrival time there), and recommends the safest one.
 
 - **Live app:** https://clear-haul-two.vercel.app/
-- **API health check:** https://clearhaul-8di8.onrender.com/api/health
+- **API health check:** https://clearhaul-w2f6.onrender.com/api/health
 - **Walkthrough videos:** https://www.loom.com/share/37036451e03e403db88c37b992315c3b
+
   > The backend runs on a free hosting tier. If nobody used it for a while, the first request can take up to 30 seconds while the server wakes up. A free monitor pings it every 5 minutes, and the page wakes it as soon as it opens, so this should rarely happen.
+
+  > **Note (16 Nov 2026):** My free hosting hours on Render ran out, so the original backend (`https://clearhaul-8di8.onrender.com`) was suspended. I moved the backend to a new Render service at `https://clearhaul-w2f6.onrender.com` and pointed the frontend at it. No application code was changed.
 
 ## What it does
 
