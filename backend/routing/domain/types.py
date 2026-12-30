@@ -67,4 +67,4 @@ class Route:
     summary: str
     distance_miles: float
     duration_seconds: float
-    coordinates: list[tuple[float, float]]  # (lat, lon) points, routing API nundi
+    coordinates: list[tuple[float, float]]  # (lat, lng) points from the routing API

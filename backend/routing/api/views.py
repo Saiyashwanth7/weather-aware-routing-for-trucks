@@ -71,7 +71,7 @@ class AnalyzeView(APIView):
                 "departure": trip_planner.iso(departure),
                 "load_weight_lb": data["load_weight_lb"],
                 "interval_miles": data["interval_miles"],
-                "warnings": warnings,
+                "warnings": warnings + result["warnings"],
             }
         )
         return Response(result)

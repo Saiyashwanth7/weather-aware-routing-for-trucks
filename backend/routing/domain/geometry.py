@@ -78,7 +78,7 @@ def simplify_indices(
         far, far_i = -1.0, -1
         for i in range(
             s + 1, e
-        ):  # Start and end points madhya unna intermediate points ni okkokkati examine chestham.
+        ):  # examine every point between the two ends
             px, py = points[i]
             if d2 == 0:
                 dist = math.hypot(px - ax, py - ay)

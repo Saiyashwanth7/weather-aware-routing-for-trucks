@@ -1,4 +1,4 @@
-import { COLORS, LEVELS, ROUTE_COLORS, fmtDateTime, fmtDuration } from '../utils.js';
+import { COLORS, LEVELS, NO_DATA_COLOR, ROUTE_COLORS, fmtDateTime, fmtDuration } from '../utils.js';
 
 const KEYS = ['low', 'moderate', 'high', 'severe', 'no_travel'];
 
@@ -6,7 +6,7 @@ export default function RouteList({ routes, selectedId, onSelect }) {
   return (
     <div className="routes">
       {routes.map((route, i) => {
-        const { miles_by_level: miles, avg_risk, blocked } = route.summary;
+        const { miles_by_level: miles, miles_without_forecast: unknown, avg_risk, blocked } = route.summary;
         const selected = route.id === selectedId;
         return (
           <button
@@ -34,11 +34,15 @@ export default function RouteList({ routes, selectedId, onSelect }) {
                   <span key={k} style={{ width: `${(miles[k] / route.distance_miles) * 100}%`, background: COLORS[level] }} title={`${LEVELS[level]}: ${miles[k]} mi`} />
                 ) : null
               )}
+              {unknown > 0 && (
+                <span style={{ width: `${(unknown / route.distance_miles) * 100}%`, background: NO_DATA_COLOR }} title={`No forecast: ${unknown} mi`} />
+              )}
             </span>
             <span className="route-risk">
               <span>Severe {miles.severe} mi</span>
               <span>High {miles.high} mi</span>
-              <span>Average risk {avg_risk} of 4</span>
+              {unknown > 0 && <span>No forecast {unknown} mi</span>}
+              <span>{avg_risk === null ? 'Average risk unknown' : `Average risk ${avg_risk} of 4`}</span>
             </span>
           </button>
         );

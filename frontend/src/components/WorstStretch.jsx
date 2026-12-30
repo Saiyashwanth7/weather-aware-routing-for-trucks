@@ -5,7 +5,10 @@ export default function WorstStretch({ route, onFocus }) {
   const w = worstStretch(route);
 
   if (!w) return <p className="stretch-none">No forecast is available for {route.name} yet.</p>;
-  if (w.level === 0) return <p className="stretch-clear">{route.name}: no weather risk along the whole route.</p>;
+  if (w.level === 0) {
+    const where = route.summary.miles_without_forecast > 0 ? 'where a forecast is available' : 'along the whole route';
+    return <p className="stretch-clear">{route.name}: no weather risk {where}.</p>;
+  }
 
   const cause = w.drivers.length ? ` ${w.drivers.join(' and ')}` : '';
   const when = w.from === w.to ? `around ${fmtDateTime(w.from)}` : `${fmtDateTime(w.from)} to ${fmtDateTime(w.to)}`;

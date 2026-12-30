@@ -26,14 +26,14 @@ def checkpoint_miles(total_miles: float, interval_miles: float) -> list[float]:
     return miles
 
 
-# ee function checkpoint miles use chesi vaati mid points ni edges[list] lo store cheskuntadhi
-# and last lo edges lo ni mid points lo checkpoint lo ni weather dhi impact untundha ni thelsukovadaniki list isthundhi ee funciton
+# Each checkpoint speaks for the road halfway to its neighbours on both sides.
+# Returns the miles each one covers, so they always add up to the whole route.
 def segment_miles(miles: list[float], total_miles: float) -> list[float]:
     edges = [0.0] + [(a + b) / 2 for a, b in zip(miles, miles[1:])] + [total_miles]
     return [edges[i + 1] - edges[i] for i in range(len(miles))]
 
 
-# the acutal function which we use for building the checkpoints
+# the actual function which we use for building the checkpoints
 def build_checkpoints(
     path: Path, departure: datetime, interval_miles: float
 ) -> list[Checkpoint]:

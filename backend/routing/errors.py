@@ -5,3 +5,7 @@ class ServiceError(Exception):
         super().__init__(message)
         self.message = message
         self.status = status
+
+
+class RateLimitError(ServiceError):
+    """An upstream API refused us because its request limit is used up (HTTP 429)."""

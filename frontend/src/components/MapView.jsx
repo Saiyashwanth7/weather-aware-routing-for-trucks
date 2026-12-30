@@ -58,7 +58,10 @@ const truckIcon = () =>
   });
 
 function popupHtml(cp) {
-  const head = `<div class="pop-head"><span class="badge" data-level="${cp.level}">${esc(cp.level_name)}</span><strong>Mile ${cp.mile}</strong></div>`;
+  const badge = cp.has_data
+    ? `<span class="badge" data-level="${cp.level}">${esc(cp.level_name)}</span>`
+    : "";
+  const head = `<div class="pop-head">${badge}<strong>Mile ${cp.mile}</strong></div>`;
   const eta = `<div>ETA ${esc(fmtDateTime(cp.eta))}</div>`;
   if (!cp.has_data)
     return `<div class="pop">${head}${eta}<div>No forecast available for this time.</div></div>`;
@@ -172,7 +175,7 @@ export default function MapView({
         },
       ).addTo(map);
       line.bindTooltip(
-        `<strong>${esc(route.name)}</strong>: ${route.distance_miles} mi, ${esc(fmtDuration(route.duration_minutes))}, average risk ${route.summary.avg_risk}`,
+        `<strong>${esc(route.name)}</strong>: ${route.distance_miles} mi, ${esc(fmtDuration(route.duration_minutes))}, average risk ${route.summary.avg_risk ?? "unknown"}`,
         { sticky: true },
       );
       line.on("click", () => onSelectRef.current(route.id));

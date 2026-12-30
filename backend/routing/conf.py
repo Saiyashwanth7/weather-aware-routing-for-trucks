@@ -8,6 +8,7 @@ OSRM_BASE_URL = os.environ.get(
 OPEN_METEO_URL = os.environ.get(
     "OPEN_METEO_URL", "https://api.open-meteo.com/v1/forecast"
 )
+NWS_URL = os.environ.get("NWS_URL", "https://api.weather.gov").rstrip("/")
 GEOCODE_URL = os.environ.get(
     "GEOCODE_URL", "https://geocoding-api.open-meteo.com/v1/search"
 )

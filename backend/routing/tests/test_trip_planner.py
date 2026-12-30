@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 import pytest
 
+from routing.clients.weather import ForecastGrid
 from routing.services.trip_planner import HEAT_HOURS, analyze_routes
 
 
@@ -20,7 +21,7 @@ def fake_fetch(points, start_date, end_date):
             "rain": [0.0] * hours,
             "snow": [0.0] * hours,
         }
-    return grid
+    return ForecastGrid(grid)
 
 
 CALM_ROUTE = {"coords": [(30.0, -97.0), (30.0, -96.0)], "miles": 60, "seconds": 3600, "seg_seconds": None}
@@ -59,3 +60,33 @@ def test_load_rule_shows_up_on_the_checkpoint():
     assert checkpoint["level_name"] == "Severe"
     assert checkpoint["drivers"] == ["wind"]
     assert "40,000" in checkpoint["load_rule"]
+
+
+def fetch_without_the_north(points, start_date, end_date):
+    """Like fake_fetch, but there is no forecast north of lat 30.5."""
+    forecast = fake_fetch(points, start_date, end_date)
+    known = {key: rec for key, rec in forecast.grid.items() if key[0] < 30.5}
+    return ForecastGrid(known, note="Backup source in use.")
+
+
+def test_missing_forecast_is_not_counted_as_low_risk():
+    result = analyze_routes([WINDY_ROUTE, CALM_ROUTE], DEPARTURE, 10_000, 10, fetch=fetch_without_the_north)
+    unknown, calm = result["routes"]
+
+    assert unknown["summary"]["miles_by_level"]["low"] == 0
+    assert unknown["summary"]["miles_without_forecast"] == pytest.approx(62)
+    assert unknown["summary"]["avg_risk"] is None
+    assert unknown["summary"]["max_level_name"] == "No forecast"
+    assert unknown["checkpoints"][0]["level"] == -1
+    assert calm["is_recommended"] is True
+
+
+def test_warnings_name_the_source_and_the_gap():
+    result = analyze_routes([WINDY_ROUTE, CALM_ROUTE], DEPARTURE, 10_000, 10, fetch=fetch_without_the_north)
+    assert result["warnings"][0] == "Backup source in use."
+    assert "Route A (62 mi)" in result["warnings"][1]
+    assert "Route B" not in result["warnings"][1]
+
+
+def test_no_warnings_when_everything_has_a_forecast():
+    assert analyze_routes([CALM_ROUTE], DEPARTURE, 10_000, 10, fetch=fake_fetch)["warnings"] == []
